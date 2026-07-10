@@ -62,35 +62,28 @@ void print_grid(const Grid& grid){
 }
 
 
-char alive_rules(int result){
-    char alive{};
-    if (result <= 1){
-        alive = DEAD;
-    }else if ((result==2)||(result==3)){
-        alive = ALIVE;
-    }else if (result >= 4){
-        alive = DEAD;
-    } return alive;
-};
 
+char next_state(char current, int neighbours)
+{
+    if (current == ALIVE){
+        return (neighbours == 2 || neighbours == 3)
+            ? ALIVE
+            : DEAD;
+    }
 
-char dead_rules(int result){
-    char alive{};
-    if (result == 3){
-        alive = ALIVE;
-    } else {
-        alive = DEAD;
-    } return alive;
+    return neighbours == 3
+        ? ALIVE
+        : DEAD;
 }
 
 
 void progress_generation(Grid& grid, Grid& newgrid){
     for (int i=0; i<GRID_SIZE; i++){
         for (int j=0; j<GRID_SIZE; j++){
-            int result = count_neighbours(grid,j-1,i-1);
-            
-            if (grid[i][j]==DEAD){newgrid[i][j] = dead_rules(result);}
-            else if (grid[i][j]==ALIVE){newgrid[i][j] = alive_rules(result);}
+            int neighbours = count_neighbours(grid,j-1,i-1);
+
+            newgrid[i][j] = next_state(grid[i][j], neighbours);
+
         }
     } 
 }
