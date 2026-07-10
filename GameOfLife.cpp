@@ -4,13 +4,16 @@
 #include <thread>
 #include <chrono>
 
+constexpr int GRID_SIZE = 20;
+
+
 void clear_screen(){
     std::cout << std::string(80, '\n');
     std::cout.flush();
 }
 
 
-int sum_squares(std::array<std::array<std::string, 20>, 20>& grid, int x, int y){
+int sum_squares(std::array<std::array<char, GRID_SIZE>, GRID_SIZE>& grid, int x, int y){
     int result = 0;
     for (int i=y; i<y+3; i++){
         for (int j=x; j<x+3; j++){
@@ -20,7 +23,7 @@ int sum_squares(std::array<std::array<std::string, 20>, 20>& grid, int x, int y)
             if ((i == y + 1) && (j == x + 1)) {
                 continue;
             }
-            if (grid[i][j] == "0"){
+            if (grid[i][j] == '0'){
                 result+=1;
             }
         }
@@ -29,14 +32,14 @@ int sum_squares(std::array<std::array<std::string, 20>, 20>& grid, int x, int y)
 };
 
 
-int print_3x3(std::array<std::array<std::string, 20>, 20>& grid, int x, int y){
+int print_3x3(std::array<std::array<char, GRID_SIZE>, GRID_SIZE>& grid, int x, int y){
     for (int i=y; i<y+3; i++){
         for (int j=x; j<x+3; j++){
             if (i < 0 || j < 0 || i >= static_cast<int>(grid.size()) || j >= static_cast<int>(grid[0].size())) {
-                std::cout << "  ";
+                std::cout << ' ';
                 continue;
             }
-            std::cout << grid[i][j] << " ";
+            std::cout << grid[i][j] << ' ';
         }
         std::cout << std::endl;
     }
@@ -44,56 +47,56 @@ int print_3x3(std::array<std::array<std::string, 20>, 20>& grid, int x, int y){
 }
 
 
-void print_grid(std::array<std::array<std::string, 20>, 20>& grid){
+void print_grid(std::array<std::array<char, GRID_SIZE>, GRID_SIZE>& grid){
     int width = grid[0].size();
     int length = grid.size();
     for (int i=0; i<length; i++){
         for (int j=0; j<width; j++)
-            {std::cout << grid[i][j] << " ";}
+            {std::cout << grid[i][j] << ' ';}
             std::cout << std::endl;
         }
 }
 
 
-std::string alive_rules(int result){
-    std::string alive{};
+char alive_rules(int result){
+    char alive{};
     if (result <= 1){
-        alive = " ";
+        alive = ' ';
     }else if ((result==2)||(result==3)){
-        alive = "0";
+        alive = '0';
     }else if (result >= 4){
-        alive = " ";
+        alive = ' ';
     } return alive;
 };
 
 
-std::string dead_rules(int result){
-    std::string alive{};
+char dead_rules(int result){
+    char alive{};
     if (result == 3){
-        alive = "0";
+        alive = '0';
     } else {
-        alive = " ";
+        alive = ' ';
     } return alive;
 }
 
 
 int main(){
-    std::array<std::array<std::string, 20>, 20> grid{};
-    std::array<std::array<std::string, 20>, 20> newgrid{};
+    std::array<std::array<char, GRID_SIZE>, GRID_SIZE> grid{};
+    std::array<std::array<char, GRID_SIZE>, GRID_SIZE> newgrid{};
     
     for (auto& row : grid)
-    row.fill(" ");
+    row.fill(' ');
 
     for (auto& row : newgrid)
-    row.fill(" ");
+    row.fill(' ');
 
 
-    grid[8][11]="0";
-    grid[8][10]="0";
+    grid[8][11]='0';
+    grid[8][10]='0';
 
-    grid[9][10]="0";
-    grid[9][9]="0";
-    grid[10][10]="0";
+    grid[9][10]='0';
+    grid[9][9]='0';
+    grid[10][10]='0';
     
 
 
@@ -103,12 +106,12 @@ int main(){
 
 
     for (int a=0; a<100; a++){
-        for (int i=0; i<20; i++){
-            for (int j=0; j<20; j++){
+        for (int i=0; i<GRID_SIZE; i++){
+            for (int j=0; j<GRID_SIZE; j++){
                 result = sum_squares(grid,j-1,i-1);
                 
-                if (grid[i][j]==" "){newgrid[i][j] = dead_rules(result);}
-                else if (grid[i][j]=="0"){newgrid[i][j] = alive_rules(result);}
+                if (grid[i][j]==' '){newgrid[i][j] = dead_rules(result);}
+                else if (grid[i][j]=='0'){newgrid[i][j] = alive_rules(result);}
             }
         }
 
@@ -118,9 +121,9 @@ int main(){
         print_grid(newgrid);
 
         grid = newgrid;
-        newgrid = std::array<std::array<std::string, 20>, 20>{};
+        newgrid = std::array<std::array<char, GRID_SIZE>, GRID_SIZE>{};
         for (auto& row : newgrid)
-        row.fill(" ");
+        row.fill(' ');
     }
 
 
