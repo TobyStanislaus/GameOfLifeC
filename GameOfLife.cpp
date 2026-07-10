@@ -81,7 +81,6 @@ void progress_generation(Grid& grid, Grid& newgrid){
     for (int i=0; i<GRID_SIZE; i++){
         for (int j=0; j<GRID_SIZE; j++){
             int neighbours = count_neighbours(grid,j-1,i-1);
-
             newgrid[i][j] = next_state(grid[i][j], neighbours);
 
         }
@@ -92,14 +91,6 @@ void progress_generation(Grid& grid, Grid& newgrid){
 void display_grid(const Grid& grid){
     clear_screen();
     print_grid(grid);
-}
-
-
-void copy_to_grid(Grid& grid, Grid& newgrid){
-    grid = newgrid;
-    newgrid = Grid{};
-    for (auto& row : newgrid)
-    row.fill(DEAD);
 }
 
 
@@ -132,7 +123,7 @@ int main(){
         std::this_thread::sleep_for(std::chrono::milliseconds(RATE_IN_MS));
 
         display_grid(newgrid);
-        copy_to_grid(grid, newgrid);
+        grid=newgrid;
     }
     return 0;
 }
