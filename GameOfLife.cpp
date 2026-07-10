@@ -4,6 +4,7 @@
 #include <thread>
 #include <chrono>
 
+
 constexpr int GRID_SIZE = 20;
 constexpr char ALIVE = '0';
 constexpr char DEAD = ' ';
@@ -54,13 +55,12 @@ void print_3x3(const Grid& grid, int x, int y){
 void print_grid(const Grid& grid){
     int width = grid[0].size();
     int length = grid.size();
-    for (int i=0; i<length; i++){
-        for (int j=0; j<width; j++)
-            {std::cout << grid[i][j] << DEAD;}
+    for (const auto& row: grid){
+        for (const auto& cell: row){
+            std::cout << cell << DEAD;}
             std::cout << std::endl;
         }
 }
-
 
 
 char next_state(char current, int neighbours)
@@ -88,23 +88,26 @@ void progress_generation(Grid& grid, Grid& newgrid){
 }
 
 
-void display_grid(const Grid& grid){
+void display_grid(const Grid& grid, int gens){
     clear_screen();
+
+    std::cout << "Generation: " << gens << "\n";
     print_grid(grid);
 }
 
 
 int main(){
+    //Initialising the grid - all DEAD at the start
     Grid grid{};
     Grid newgrid{};
-    
+
     for (auto& row : grid)
     row.fill(DEAD);
 
     for (auto& row : newgrid)
     row.fill(DEAD);
 
-
+    //creating initial pattern - which ones are alive
     grid[8][11] = ALIVE;
     grid[8][10] = ALIVE;
 
@@ -113,16 +116,13 @@ int main(){
     grid[10][10] = ALIVE;
     
 
+    display_grid(grid, 0);
 
-    
-    display_grid(grid);
-
-    for (int gens=0; gens<GENERATIONS; gens++){
+    for (int gens=1; gens<GENERATIONS+1; gens++){
         progress_generation(grid, newgrid);
 
         std::this_thread::sleep_for(std::chrono::milliseconds(RATE_IN_MS));
-
-        display_grid(newgrid);
+        display_grid(newgrid, gens);
         grid=newgrid;
     }
     return 0;
