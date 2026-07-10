@@ -7,6 +7,8 @@
 constexpr int GRID_SIZE = 20;
 constexpr char ALIVE = '0';
 constexpr char DEAD = ' ';
+constexpr int GENERATIONS = 100;
+constexpr int RATE_IN_MS = 1000;
 
 using Grid = std::array<std::array<char, GRID_SIZE>, GRID_SIZE>;
 
@@ -34,8 +36,8 @@ int count_neighbours(const Grid& grid, int x, int y){
     return result;
 };
 
-
-int print_3x3(const Grid& grid, int x, int y){
+/* Debugging function
+void print_3x3(const Grid& grid, int x, int y){
     for (int i=y; i<y+3; i++){
         for (int j=x; j<x+3; j++){
             if (i < 0 || j < 0 || i >= static_cast<int>(grid.size()) || j >= static_cast<int>(grid[0].size())) {
@@ -46,9 +48,8 @@ int print_3x3(const Grid& grid, int x, int y){
         }
         std::cout << std::endl;
     }
-    return 0;
 }
-
+*/
 
 void print_grid(const Grid& grid){
     int width = grid[0].size();
@@ -89,7 +90,7 @@ void progress_generation(Grid& grid, Grid& newgrid){
             int result = count_neighbours(grid,j-1,i-1);
             
             if (grid[i][j]==DEAD){newgrid[i][j] = dead_rules(result);}
-            else if (grid[i][j]= ALIVE){newgrid[i][j] = alive_rules(result);}
+            else if (grid[i][j]==ALIVE){newgrid[i][j] = alive_rules(result);}
         }
     } 
 }
@@ -132,16 +133,13 @@ int main(){
     
     display_grid(grid);
 
-    for (int a=0; a<100; a++){
-
+    for (int gens=0; gens<GENERATIONS; gens++){
         progress_generation(grid, newgrid);
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        std::this_thread::sleep_for(std::chrono::milliseconds(RATE_IN_MS));
 
         display_grid(newgrid);
         copy_to_grid(grid, newgrid);
     }
-
-
     return 0;
 }
