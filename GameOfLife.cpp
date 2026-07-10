@@ -95,6 +95,18 @@ void progress_generation(Grid& grid, Grid& newgrid){
 }
 
 
+void display_grid(const Grid& grid){
+    clear_screen();
+    print_grid(grid);
+}
+
+
+void copy_to_grid(Grid& grid, Grid& newgrid){
+    grid = newgrid;
+    newgrid = Grid{};
+    for (auto& row : newgrid)
+    row.fill(DEAD);
+}
 
 
 int main(){
@@ -118,22 +130,16 @@ int main(){
 
 
     
-    clear_screen();
-    print_grid(grid);
-
+    display_grid(grid);
 
     for (int a=0; a<100; a++){
 
         progress_generation(grid, newgrid);
-        
-        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-        clear_screen();
-        print_grid(newgrid);
 
-        grid = newgrid;
-        newgrid = Grid{};
-        for (auto& row : newgrid)
-        row.fill(DEAD);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+
+        display_grid(newgrid);
+        copy_to_grid(grid, newgrid);
     }
 
 
