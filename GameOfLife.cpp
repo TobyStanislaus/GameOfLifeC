@@ -5,7 +5,7 @@
 #include <chrono>
 
 
-constexpr int GRID_SIZE = 20;
+constexpr std::size_t GRID_SIZE = 20;
 constexpr char ALIVE = '0';
 constexpr char DEAD = ' ';
 constexpr int GENERATIONS = 100;
@@ -39,8 +39,8 @@ int count_neighbours(const Grid& grid, int x, int y){
 
 /* Debugging function
 void print_3x3(const Grid& grid, int x, int y){
-    for (int i=y; i<y+3; i++){
-        for (int j=x; j<x+3; j++){
+    for (std::size_t i=y; i<y+3; i++){
+        for (std::size_t j=x; j<x+3; j++){
             if (i < 0 || j < 0 || i >= static_cast<int>(grid.size()) || j >= static_cast<int>(grid[0].size())) {
                 std::cout << DEAD;
                 continue;
@@ -58,7 +58,7 @@ void print_grid(const Grid& grid){
     for (const auto& row: grid){
         for (const auto& cell: row){
             std::cout << cell << DEAD;}
-            std::cout << std::endl;
+    std::cout << '\n';
         }
 }
 
@@ -78,8 +78,8 @@ char next_state(char current, int neighbours)
 
 
 void progress_generation(Grid& grid, Grid& newgrid){
-    for (int i=0; i<GRID_SIZE; i++){
-        for (int j=0; j<GRID_SIZE; j++){
+    for (std::size_t i=0; i<GRID_SIZE; i++){
+        for (std::size_t j=0; j<GRID_SIZE; j++){
             int neighbours = count_neighbours(grid,j-1,i-1);
             newgrid[i][j] = next_state(grid[i][j], neighbours);
 
@@ -90,9 +90,15 @@ void progress_generation(Grid& grid, Grid& newgrid){
 
 void display_grid(const Grid& grid, int gens){
     clear_screen();
-
     std::cout << "Generation: " << gens << "\n";
     print_grid(grid);
+}
+
+
+void clear_grid(Grid& grid){
+    for (auto& row:grid){
+        row.fill(DEAD);
+    }
 }
 
 
@@ -101,11 +107,8 @@ int main(){
     Grid grid{};
     Grid newgrid{};
 
-    for (auto& row : grid)
-    row.fill(DEAD);
-
-    for (auto& row : newgrid)
-    row.fill(DEAD);
+    clear_grid(grid);
+    clear_grid(newgrid);
 
     //creating initial pattern - which ones are alive
     grid[8][11] = ALIVE;
@@ -118,12 +121,12 @@ int main(){
 
     display_grid(grid, 0);
 
-    for (int gens=1; gens<GENERATIONS+1; gens++){
+    for (std::size_t gens=1; gens<GENERATIONS+1; gens++){
         progress_generation(grid, newgrid);
 
         std::this_thread::sleep_for(std::chrono::milliseconds(RATE_IN_MS));
         display_grid(newgrid, gens);
-        grid=newgrid;
+        std::swap(grid, newgrid);
     }
     return 0;
 }
